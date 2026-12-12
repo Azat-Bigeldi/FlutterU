@@ -8,7 +8,6 @@ class SettingsState extends Equatable {
   final String displayName;
   final List<NoteItem> notes;
 
-  /// Имя файла фото профиля.
   final String? avatarName;
   final LocationFix? deliveryPoint;
 

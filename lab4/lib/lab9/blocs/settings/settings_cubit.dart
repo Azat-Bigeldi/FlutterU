@@ -25,7 +25,6 @@ class SettingsCubit extends Cubit<SettingsState> {
     await LocalStorageService.saveNotes(updatedNotes);
   }
 
-  /// null удаляет фото профиля.
   Future<void> updateAvatar(String? name) async {
     emit(state.copyWith(avatarName: name, removeAvatar: name == null));
     await LocalStorageService.saveAvatarName(name);

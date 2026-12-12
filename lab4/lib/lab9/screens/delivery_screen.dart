@@ -9,7 +9,6 @@ import '../services/location_service.dart';
 import '../widgets/hardware_feedback.dart';
 import '../widgets/location_panel.dart';
 
-/// Курьерская доставка: точка доставки по GPS.
 class DeliveryScreen extends StatelessWidget {
   const DeliveryScreen({super.key});
 

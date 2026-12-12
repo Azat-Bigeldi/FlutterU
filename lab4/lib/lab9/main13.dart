@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:provider/provider.dart' show ChangeNotifierProvider;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'blocs/auth/auth_cubit.dart';
@@ -10,7 +11,10 @@ import 'blocs/cart/cart_bloc.dart';
 import 'blocs/journal/journal_cubit.dart';
 import 'blocs/settings/settings_cubit.dart';
 import 'blocs/settings/settings_state.dart';
+import 'data/favorites_store.dart';
 import 'data/local_storage_service.dart';
+import 'data/shop_database.dart';
+import 'models/product.dart';
 import 'screens/login_screen.dart';
 import 'screens/root_screen.dart';
 import 'services/location_service.dart';
@@ -28,8 +32,15 @@ Future<void> main() async {
 
   final documents = await getApplicationDocumentsDirectory();
 
+  final database = await ShopDatabase.open();
+  final initialCart = await database.readCart();
+  final initialFavorites = await database.readFavorites();
+
   runApp(
     FlipApp(
+      database: database,
+      initialCart: initialCart,
+      initialFavorites: initialFavorites,
       mediaService: MediaService(Directory('${documents.path}/media')),
       locationService: LocationService(),
       initialSettings: SettingsState(
@@ -46,12 +57,19 @@ Future<void> main() async {
 class FlipApp extends StatelessWidget {
   final SettingsState initialSettings;
 
+  final ShopDatabase database;
+  final List<Product> initialCart;
+  final List<Product> initialFavorites;
+
   final MediaService mediaService;
   final LocationService locationService;
 
   const FlipApp({
     super.key,
     required this.initialSettings,
+    required this.database,
+    required this.initialCart,
+    required this.initialFavorites,
     required this.mediaService,
     required this.locationService,
   });
@@ -61,13 +79,23 @@ class FlipApp extends StatelessWidget {
     // Провайдеры стоят над MaterialApp, поэтому видны на всех маршрутах.
     return MultiRepositoryProvider(
       providers: [
+        RepositoryProvider.value(value: database),
+        ChangeNotifierProvider(
+          create: (_) => FavoritesStore(
+            database: database,
+            initialItems: initialFavorites,
+          ),
+        ),
         RepositoryProvider.value(value: mediaService),
         RepositoryProvider.value(value: locationService),
       ],
       child: MultiBlocProvider(
         providers: [
           BlocProvider(create: (_) => AuthCubit()),
-          BlocProvider(create: (_) => CartBloc()),
+          BlocProvider(
+            create: (_) =>
+                CartBloc(database: database, initialItems: initialCart),
+          ),
           BlocProvider(create: (_) => JournalCubit()),
           BlocProvider(create: (_) => SettingsCubit(initialSettings)),
         ],
