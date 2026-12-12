@@ -1,9 +1,14 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/product.dart';
+import 'shop_database.dart';
 
 class FavoritesStore extends ChangeNotifier {
-  final List<Product> _items = [];
+  final ShopDatabase? database;
+  final List<Product> _items;
+
+  FavoritesStore({this.database, List<Product> initialItems = const []})
+    : _items = List.of(initialItems);
 
   List<Product> get items => List.unmodifiable(_items);
 
@@ -15,6 +20,7 @@ class FavoritesStore extends ChangeNotifier {
     } else {
       _items.add(p);
     }
+    database?.saveFavorites(_items);
     notifyListeners();
   }
 }

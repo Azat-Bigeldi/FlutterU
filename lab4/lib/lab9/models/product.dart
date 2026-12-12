@@ -33,6 +33,17 @@ class Product extends Equatable {
     reviewCount,
   ];
 
+  /// Тот же формат, что у API, поэтому читается через [Product.fromJson].
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'price': price,
+    'description': description,
+    'category': category,
+    'image': imageUrl,
+    'rating': {'rate': rating, 'count': reviewCount},
+  };
+
   factory Product.fromJson(Map<String, dynamic> json) {
     final rating = json['rating'] as Map<String, dynamic>? ?? {};
 

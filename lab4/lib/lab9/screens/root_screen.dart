@@ -18,13 +18,7 @@ class RootScreen extends StatefulWidget {
 
 class _RootScreenState extends State<RootScreen> {
   int _currentIndex = 0;
-  final FavoritesStore _favorites = FavoritesStore();
-
-  @override
-  void dispose() {
-    _favorites.dispose();
-    super.dispose();
-  }
+  late final FavoritesStore _favorites = context.read<FavoritesStore>();
 
   @override
   Widget build(BuildContext context) {

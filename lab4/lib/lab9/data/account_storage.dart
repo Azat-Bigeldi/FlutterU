@@ -4,8 +4,6 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Локальные аккаунты на устройстве (учебная замена серверу).
-/// Пароль не хранится открытым текстом: только соль и хеш.
 class AccountStorage {
   static const String accountsKey = 'registered_accounts_json';
 
@@ -48,7 +46,6 @@ class AccountStorage {
     await preferences.setString(accountsKey, jsonEncode(accounts));
   }
 
-  /// Возвращает имя пользователя, если email и пароль подходят, иначе null.
   Future<String?> findName(String email, String password) async {
     final preferences = await SharedPreferences.getInstance();
     final account = (await _readAll(preferences))[email];

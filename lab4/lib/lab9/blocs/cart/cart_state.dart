@@ -7,7 +7,6 @@ class CartState extends Equatable {
   final double totalPrice;
   final int count;
 
-  /// totalPrice и count всегда вычисляются из items и не расходятся с ним.
   CartState({List<Product> items = const []})
     : items = List.unmodifiable(items),
       totalPrice = items.fold(0.0, (sum, p) => sum + p.price),

@@ -7,7 +7,6 @@ class AuthCubit extends Cubit<AuthState> {
   static const String validEmail = 'student@narxoz.kz';
   static const String validPassword = '123456';
 
-  /// Имитация задержки сети.
   final Duration delay;
 
   final AccountStorage accounts;
@@ -17,7 +16,6 @@ class AuthCubit extends Cubit<AuthState> {
       super(const AuthInitial());
 
   Future<void> login(String email, String password) async {
-    // Повторное нажатие во время запроса игнорируется.
     if (state is AuthLoading) return;
 
     emit(const AuthLoading());
