@@ -1,3 +1,5 @@
+import '../l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -57,10 +59,10 @@ class _RootScreenState extends State<RootScreen> {
               : FlipColors.grey,
           type: BottomNavigationBarType.fixed,
           items: [
-            const BottomNavigationBarItem(
+            BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined),
               activeIcon: Icon(Icons.home),
-              label: 'Home',
+              label: context.tr('Главная', 'Home'),
             ),
             BottomNavigationBarItem(
               icon: Badge(
@@ -70,12 +72,12 @@ class _RootScreenState extends State<RootScreen> {
                 child: const Icon(Icons.favorite_border),
               ),
               activeIcon: const Icon(Icons.favorite),
-              label: 'Favorites',
+              label: context.tr('Избранное', 'Favorites'),
             ),
-            const BottomNavigationBarItem(
+            BottomNavigationBarItem(
               icon: Icon(Icons.person_outline),
               activeIcon: Icon(Icons.person),
-              label: 'Profile',
+              label: context.tr('Профиль', 'Profile'),
             ),
           ],
         ),

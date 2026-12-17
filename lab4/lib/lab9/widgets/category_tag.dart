@@ -20,7 +20,10 @@ class CategoryTag extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(
-            fontSize: 11, color: FlipColors.blue, fontWeight: FontWeight.w600),
+          fontSize: 11,
+          color: FlipColors.blue,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

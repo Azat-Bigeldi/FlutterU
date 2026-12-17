@@ -11,6 +11,8 @@ class LocalStorageService {
   static const String notesKey = 'saved_notes_json';
   static const String avatarKey = 'profile_avatar_name';
   static const String deliveryPointKey = 'delivery_point_json';
+  static const String englishKey = 'app_language_english';
+  static const String notificationsKey = 'app_notifications';
 
   static String? readAvatarName(SharedPreferences preferences) {
     return preferences.getString(avatarKey);
@@ -29,6 +31,16 @@ class LocalStorageService {
     } on TypeError {
       return null;
     }
+  }
+
+  static Future<void> saveEnglish(bool value) async {
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool(englishKey, value);
+  }
+
+  static Future<void> saveNotifications(bool value) async {
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool(notificationsKey, value);
   }
 
   static Future<void> saveAvatarName(String? name) async {

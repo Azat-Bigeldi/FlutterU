@@ -13,6 +13,16 @@ class SettingsCubit extends Cubit<SettingsState> {
     await LocalStorageService.saveDarkMode(value);
   }
 
+  Future<void> updateEnglish(bool value) async {
+    emit(state.copyWith(isEnglish: value));
+    await LocalStorageService.saveEnglish(value);
+  }
+
+  Future<void> updateNotifications(bool value) async {
+    emit(state.copyWith(notifications: value));
+    await LocalStorageService.saveNotifications(value);
+  }
+
   Future<void> updateDisplayName(String value) async {
     final cleanedName = value.trim().isEmpty ? 'Guest User' : value.trim();
     emit(state.copyWith(displayName: cleanedName));

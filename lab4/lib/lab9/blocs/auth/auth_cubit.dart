@@ -41,6 +41,8 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
+  void logout() => emit(const AuthInitial());
+
   Future<void> register({
     required String name,
     required String email,
