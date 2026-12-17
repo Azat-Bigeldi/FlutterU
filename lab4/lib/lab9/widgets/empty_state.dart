@@ -15,10 +15,16 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.inventory_2_outlined, size: 96, color: FlipColors.grey),
+            const Icon(
+              Icons.inventory_2_outlined,
+              size: 96,
+              color: FlipColors.grey,
+            ),
             const SizedBox(height: 16),
-            const Text('Catalog is Empty',
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+            const Text(
+              'Catalog is Empty',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 8),
             const Text(
               'Все товары удалены.\nЗагрузите каталог заново, чтобы продолжить.',
@@ -33,12 +39,15 @@ class EmptyState extends StatelessWidget {
                   backgroundColor: FlipColors.yellow,
                   foregroundColor: Colors.black,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(25)),
+                    borderRadius: BorderRadius.circular(25),
+                  ),
                 ),
                 onPressed: onReset,
                 icon: const Icon(Icons.restart_alt),
-                label: const Text('Reset Catalog',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                label: const Text(
+                  'Reset Catalog',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
               ),
             ),
           ],

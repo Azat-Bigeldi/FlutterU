@@ -1,3 +1,7 @@
+import '../l10n.dart';
+
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../data/favorites_store.dart';
@@ -28,6 +32,42 @@ class _FeedScreenState extends State<FeedScreen> {
   String? _errorMessage;
 
   ViewMode _viewMode = ViewMode.list;
+
+  final TextEditingController _searchController = TextEditingController();
+  Timer? _debounce;
+  String _query = '';
+
+  List<Product> get _visibleProducts {
+    if (_query.isEmpty) return _products;
+    return _products
+        .where(
+          (p) =>
+              p.title.toLowerCase().contains(_query) ||
+              p.category.toLowerCase().contains(_query),
+        )
+        .toList();
+  }
+
+  /// Debounce: фильтруем, когда пользователь перестал печатать на 400 мс.
+  void _onSearchChanged(String text) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 400), () {
+      setState(() => _query = text.trim().toLowerCase());
+    });
+  }
+
+  void _clearSearch() {
+    _debounce?.cancel();
+    _searchController.clear();
+    setState(() => _query = '');
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -102,7 +142,7 @@ class _FeedScreenState extends State<FeedScreen> {
       SnackBar(
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 4),
-        content: Text('«${product.title}» удалён'),
+        content: Text('«${product.title}» ${context.tr('удалён', 'removed')}'),
         action: SnackBarAction(
           label: 'UNDO',
           textColor: FlipColors.yellow,
@@ -136,14 +176,16 @@ class _FeedScreenState extends State<FeedScreen> {
             ),
             if (!_isLoading && _errorMessage == null)
               Text(
-                '${_products.length} товаров',
+                '${_products.length} ${context.tr('товаров', 'products')}',
                 style: const TextStyle(fontSize: 12, color: FlipColors.grey),
               ),
           ],
         ),
         actions: [
           IconButton(
-            tooltip: isList ? 'Сетка' : 'Список',
+            tooltip: isList
+                ? context.tr('Сетка', 'Grid')
+                : context.tr('Список', 'List'),
             onPressed: _toggleView,
             icon: AnimatedSwitcher(
               duration: const Duration(milliseconds: 250),
@@ -161,7 +203,11 @@ class _FeedScreenState extends State<FeedScreen> {
       ),
       body: Column(
         children: [
-          const _SearchBar(),
+          _SearchBar(
+            controller: _searchController,
+            onChanged: _onSearchChanged,
+            onClear: _clearSearch,
+          ),
           Expanded(child: _buildBody(isList)),
         ],
       ),
@@ -182,6 +228,8 @@ class _FeedScreenState extends State<FeedScreen> {
       onRefresh: _onRefresh,
       child: _products.isEmpty
           ? _buildEmptyState()
+          : _visibleProducts.isEmpty
+          ? _buildNothingFound()
           : (isList ? _buildListView() : _buildGridView()),
     );
   }
@@ -195,8 +243,11 @@ class _FeedScreenState extends State<FeedScreen> {
           children: [
             const Icon(Icons.wifi_off, size: 96, color: FlipColors.grey),
             const SizedBox(height: 16),
-            const Text(
-              'Не удалось загрузить товары',
+            Text(
+              context.tr(
+                'Не удалось загрузить товары',
+                'Could not load products',
+              ),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
             ),
@@ -233,15 +284,16 @@ class _FeedScreenState extends State<FeedScreen> {
   }
 
   Widget _buildListView() {
+    final products = _visibleProducts;
     return ListView.separated(
       key: const PageStorageKey('feed_list'),
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(bottom: 24),
-      itemCount: _products.length,
+      itemCount: products.length,
       separatorBuilder: (context, index) =>
           const Divider(height: 1, thickness: 0.5, indent: 84),
       itemBuilder: (context, index) {
-        final product = _products[index];
+        final product = products[index];
         return Dismissible(
           key: ValueKey(product.id),
           direction: DismissDirection.endToStart,
@@ -257,11 +309,12 @@ class _FeedScreenState extends State<FeedScreen> {
   }
 
   Widget _buildGridView() {
+    final products = _visibleProducts;
     return GridView.builder(
       key: const PageStorageKey('feed_grid'),
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
-      itemCount: _products.length,
+      itemCount: products.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         mainAxisSpacing: 10,
@@ -269,7 +322,7 @@ class _FeedScreenState extends State<FeedScreen> {
         childAspectRatio: 0.6,
       ),
       itemBuilder: (context, index) {
-        final product = _products[index];
+        final product = products[index];
         return Dismissible(
           key: ValueKey(product.id),
           direction: DismissDirection.endToStart,
@@ -282,6 +335,20 @@ class _FeedScreenState extends State<FeedScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildNothingFound() {
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(32),
+      children: [
+        Text(
+          context.tr('Ничего не найдено', 'Nothing found'),
+          textAlign: TextAlign.center,
+          style: TextStyle(color: FlipColors.grey, fontSize: 16),
+        ),
+      ],
     );
   }
 
@@ -299,31 +366,45 @@ class _FeedScreenState extends State<FeedScreen> {
 }
 
 class _SearchBar extends StatelessWidget {
-  const _SearchBar();
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
+
+  const _SearchBar({
+    required this.controller,
+    required this.onChanged,
+    required this.onClear,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-      child: Container(
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: const Row(
-          children: [
-            Icon(Icons.search, color: FlipColors.grey),
-            SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'over 1,000,000 products',
-                style: TextStyle(color: FlipColors.grey, fontSize: 16),
-              ),
-            ),
-            Icon(Icons.photo_camera_outlined, color: FlipColors.grey),
-          ],
+      child: TextField(
+        controller: controller,
+        onChanged: onChanged,
+        textInputAction: TextInputAction.search,
+        onTapOutside: (_) => FocusScope.of(context).unfocus(),
+        decoration: InputDecoration(
+          hintText: context.tr('Поиск товаров', 'Search products'),
+          filled: true,
+          fillColor: Theme.of(context).colorScheme.surface,
+          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          prefixIcon: const Icon(Icons.search, color: FlipColors.grey),
+          suffixIcon: ValueListenableBuilder<TextEditingValue>(
+            valueListenable: controller,
+            builder: (context, value, _) => value.text.isEmpty
+                ? const SizedBox.shrink()
+                : IconButton(
+                    tooltip: context.tr('Очистить', 'Clear'),
+                    onPressed: onClear,
+                    icon: const Icon(Icons.close),
+                  ),
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide.none,
+          ),
         ),
       ),
     );

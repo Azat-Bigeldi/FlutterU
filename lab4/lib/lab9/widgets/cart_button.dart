@@ -38,7 +38,9 @@ class CartButton extends StatelessWidget {
         onPressed: onPressed,
         icon: Icon(
           inCart ? Icons.shopping_cart : Icons.add_shopping_cart,
-          color: inCart ? FlipColors.blue : Colors.black54,
+          color: inCart
+              ? FlipColors.blue
+              : Theme.of(context).colorScheme.onSurfaceVariant,
         ),
       );
     }

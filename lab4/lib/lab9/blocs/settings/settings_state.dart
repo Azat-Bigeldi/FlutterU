@@ -5,6 +5,8 @@ import '../../models/note_item.dart';
 
 class SettingsState extends Equatable {
   final bool isDarkMode;
+  final bool isEnglish;
+  final bool notifications;
   final String displayName;
   final List<NoteItem> notes;
 
@@ -15,12 +17,16 @@ class SettingsState extends Equatable {
     required this.isDarkMode,
     required this.displayName,
     required this.notes,
+    this.isEnglish = false,
+    this.notifications = true,
     this.avatarName,
     this.deliveryPoint,
   });
 
   SettingsState copyWith({
     bool? isDarkMode,
+    bool? isEnglish,
+    bool? notifications,
     String? displayName,
     List<NoteItem>? notes,
     String? avatarName,
@@ -29,6 +35,8 @@ class SettingsState extends Equatable {
   }) {
     return SettingsState(
       isDarkMode: isDarkMode ?? this.isDarkMode,
+      isEnglish: isEnglish ?? this.isEnglish,
+      notifications: notifications ?? this.notifications,
       displayName: displayName ?? this.displayName,
       notes: notes ?? this.notes,
       avatarName: removeAvatar ? null : avatarName ?? this.avatarName,
@@ -39,6 +47,8 @@ class SettingsState extends Equatable {
   @override
   List<Object?> get props => [
     isDarkMode,
+    isEnglish,
+    notifications,
     displayName,
     notes,
     avatarName,

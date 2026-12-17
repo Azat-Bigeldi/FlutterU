@@ -1,3 +1,11 @@
+import 'packages_screen.dart';
+import 'orders_screen.dart';
+import 'loyalty_screen.dart';
+import 'account_screen.dart';
+import '../models/order.dart';
+import '../blocs/orders/orders_cubit.dart';
+import '../l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -34,7 +42,6 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   late final TextEditingController _nameController;
   final TextEditingController _noteController = TextEditingController();
-  bool _notifications = true;
 
   @override
   void initState() {
@@ -64,8 +71,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     widget.onDisplayNameSaved(savedName);
     _nameController.text = savedName;
     FocusScope.of(context).unfocus();
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Имя сохранено')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.tr('Имя сохранено', 'Name saved'))),
+    );
   }
 
   void _open(Widget screen) {
@@ -117,9 +125,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Center(
+          Center(
             child: Text(
-              'My profile',
+              context.tr('Мой профиль', 'My profile'),
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
             ),
           ),
@@ -138,8 +146,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                subtitle: const Text(
-                  'Profile management',
+                subtitle: Text(
+                  context.tr('Управление профилем', 'Profile management'),
                   style: TextStyle(color: FlipColors.blue),
                 ),
                 trailing: const Icon(Icons.qr_code_2),
@@ -153,9 +161,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       controller: _nameController,
                       textInputAction: TextInputAction.done,
                       onSubmitted: (_) => _saveName(),
-                      decoration: const InputDecoration(
-                        labelText: 'Your name',
-                        hintText: 'Enter your name',
+                      decoration: InputDecoration(
+                        labelText: context.tr('Ваше имя', 'Your name'),
+                        hintText: context.tr('Введите имя', 'Enter your name'),
                         prefixIcon: Icon(Icons.badge_outlined),
                       ),
                     ),
@@ -165,7 +173,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: FilledButton.icon(
                         onPressed: _saveName,
                         icon: const Icon(Icons.save_outlined, size: 18),
-                        label: const Text('Save'),
+                        label: Text(context.tr('Сохранить', 'Save')),
                       ),
                     ),
                   ],
@@ -175,71 +183,94 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           _Section(
             children: [
-              const _ProfileTile(
+              _ProfileTile(
                 icon: Icons.description_outlined,
                 color: FlipColors.blue,
-                title: 'My orders',
+                title: context.tr('Мои заказы', 'My orders'),
+                onTap: () => _open(const OrdersScreen()),
               ),
-              const _ProfileTile(
+              _ProfileTile(
                 icon: Icons.inventory_2_outlined,
-                color: Color(0xFF29A3D6),
-                title: 'Packages',
+                color: const Color(0xFF29A3D6),
+                title: context.tr('Посылки', 'Packages'),
+                onTap: () => _open(const PackagesScreen()),
               ),
               BlocBuilder<SettingsCubit, SettingsState>(
                 builder: (context, settings) => _ProfileTile(
                   icon: Icons.location_on_outlined,
                   color: const Color(0xFF8E44EC),
-                  title: 'Курьерская доставка',
+                  title: context.tr('Курьерская доставка', 'Courier delivery'),
                   subtitle:
                       settings.deliveryPoint?.shortText ??
-                      'Выберите точку по GPS',
+                      context.tr(
+                        'Выберите точку по GPS',
+                        'Pick a point by GPS',
+                      ),
                   onTap: () => _open(const DeliveryScreen()),
                 ),
               ),
               _ProfileTile(
                 icon: Icons.photo_camera_outlined,
                 color: const Color(0xFFE5733A),
-                title: 'Фотодневник',
-                subtitle: 'Фото с координатами',
+                title: context.tr('Фотодневник', 'Photo diary'),
+                subtitle: context.tr(
+                  'Фото с координатами',
+                  'Photos with coordinates',
+                ),
                 onTap: () => _open(const PhotoJournalScreen()),
               ),
             ],
           ),
           _Section(
-            children: const [
-              _ProfileTile(
-                icon: Icons.percent,
-                color: FlipColors.yellow,
-                title: 'Loyalty discount (3%)',
+            children: [
+              BlocBuilder<OrdersCubit, List<Order>>(
+                builder: (context, orders) => _ProfileTile(
+                  icon: Icons.percent,
+                  color: FlipColors.yellow,
+                  title:
+                      '${context.tr('Скидка лояльности', 'Loyalty discount')} '
+                      '(${loyaltyPercent(totalSpent(orders))}%)',
+                  onTap: () => _open(const LoyaltyScreen()),
+                ),
               ),
               _ProfileTile(
                 icon: Icons.account_balance_wallet_outlined,
-                color: Color(0xFF34C759),
-                title: 'Personal account',
+                color: const Color(0xFF34C759),
+                title: context.tr('Личный кабинет', 'Personal account'),
+                onTap: () => _open(const AccountScreen()),
               ),
             ],
           ),
           _Section(
             children: [
-              SwitchListTile(
-                secondary: const Icon(Icons.notifications_outlined),
-                title: const Text('Уведомления'),
-                value: _notifications,
-                onChanged: (value) => setState(() => _notifications = value),
+              BlocBuilder<SettingsCubit, SettingsState>(
+                builder: (context, settings) => SwitchListTile(
+                  secondary: const Icon(Icons.notifications_outlined),
+                  title: Text(context.tr('Уведомления', 'Notifications')),
+                  value: settings.notifications,
+                  onChanged: context.read<SettingsCubit>().updateNotifications,
+                ),
               ),
               SwitchListTile(
                 secondary: const Icon(Icons.dark_mode_outlined),
-                title: const Text('Тёмная тема'),
-                subtitle: const Text('Сохраняется на устройстве'),
+                title: Text(context.tr('Тёмная тема', 'Dark theme')),
+                subtitle: Text(
+                  context.tr('Сохраняется на устройстве', 'Saved on device'),
+                ),
                 value: widget.isDarkMode,
                 onChanged: widget.onThemeChanged,
               ),
-              ListTile(
-                leading: const Icon(Icons.language),
-                title: const Text('Язык'),
-                trailing: Text(
-                  'Русский',
-                  style: TextStyle(color: colorScheme.onSurfaceVariant),
+              BlocBuilder<SettingsCubit, SettingsState>(
+                builder: (context, settings) => ListTile(
+                  leading: const Icon(Icons.language),
+                  title: Text(context.tr('Язык', 'Language')),
+                  trailing: Text(
+                    settings.isEnglish ? 'English' : 'Русский',
+                    style: TextStyle(color: colorScheme.onSurfaceVariant),
+                  ),
+                  onTap: () => context.read<SettingsCubit>().updateEnglish(
+                    !settings.isEnglish,
+                  ),
                 ),
               ),
             ],
@@ -271,9 +302,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               const Icon(Icons.sticky_note_2_outlined, color: FlipColors.blue),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'My Notes',
+                  context.tr('Мои заметки', 'My notes'),
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                 ),
               ),
@@ -297,8 +328,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   controller: _noteController,
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) => _addNote(),
-                  decoration: const InputDecoration(
-                    hintText: 'Write a new note...',
+                  decoration: InputDecoration(
+                    hintText: context.tr(
+                      'Новая заметка...',
+                      'Write a new note...',
+                    ),
                     prefixIcon: Icon(Icons.edit_note),
                   ),
                 ),
@@ -321,7 +355,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
             child: Text(
-              'No notes yet. Add your first note above.',
+              context.tr(
+                'Заметок пока нет. Добавьте первую выше.',
+                'No notes yet. Add your first note above.',
+              ),
               textAlign: TextAlign.center,
               style: TextStyle(color: colorScheme.onSurfaceVariant),
             ),
@@ -365,7 +402,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Delete note',
+                    tooltip: context.tr('Удалить заметку', 'Delete note'),
                     onPressed: () => _deleteNote(note),
                     icon: const Icon(
                       Icons.delete_outline,

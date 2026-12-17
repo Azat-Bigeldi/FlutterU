@@ -1,3 +1,7 @@
+import 'models/order.dart';
+import 'l10n.dart';
+import 'blocs/orders/orders_cubit.dart';
+
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -36,8 +40,11 @@ Future<void> main() async {
   final initialCart = await database.readCart();
   final initialFavorites = await database.readFavorites();
 
+  final initialOrders = await database.readOrders();
+
   runApp(
     FlipApp(
+      initialOrders: initialOrders,
       database: database,
       initialCart: initialCart,
       initialFavorites: initialFavorites,
@@ -45,6 +52,9 @@ Future<void> main() async {
       locationService: LocationService(),
       initialSettings: SettingsState(
         isDarkMode: initialDarkMode,
+        isEnglish: preferences.getBool(LocalStorageService.englishKey) ?? false,
+        notifications:
+            preferences.getBool(LocalStorageService.notificationsKey) ?? true,
         displayName: initialDisplayName,
         notes: initialNotes,
         avatarName: LocalStorageService.readAvatarName(preferences),
@@ -60,6 +70,7 @@ class FlipApp extends StatelessWidget {
   final ShopDatabase database;
   final List<Product> initialCart;
   final List<Product> initialFavorites;
+  final List<Order> initialOrders;
 
   final MediaService mediaService;
   final LocationService locationService;
@@ -70,6 +81,7 @@ class FlipApp extends StatelessWidget {
     required this.database,
     required this.initialCart,
     required this.initialFavorites,
+    required this.initialOrders,
     required this.mediaService,
     required this.locationService,
   });
@@ -97,17 +109,24 @@ class FlipApp extends StatelessWidget {
                 CartBloc(database: database, initialItems: initialCart),
           ),
           BlocProvider(create: (_) => JournalCubit()),
+          BlocProvider(
+            create: (_) =>
+                OrdersCubit(database: database, initialOrders: initialOrders),
+          ),
           BlocProvider(create: (_) => SettingsCubit(initialSettings)),
         ],
-        child: BlocSelector<SettingsCubit, SettingsState, bool>(
-          selector: (state) => state.isDarkMode,
-          builder: (context, isDarkMode) => MaterialApp(
-            title: 'Flip',
-            debugShowCheckedModeBanner: false,
-            theme: buildFlipTheme(Brightness.light),
-            darkTheme: buildFlipTheme(Brightness.dark),
-            themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
-            home: LoginScreen(catalogBuilder: (_) => const RootScreen()),
+        child: BlocSelector<SettingsCubit, SettingsState, (bool, bool)>(
+          selector: (state) => (state.isDarkMode, state.isEnglish),
+          builder: (context, settings) => LanguageScope(
+            isEnglish: settings.$2,
+            child: MaterialApp(
+              title: 'Flip',
+              debugShowCheckedModeBanner: false,
+              theme: buildFlipTheme(Brightness.light),
+              darkTheme: buildFlipTheme(Brightness.dark),
+              themeMode: settings.$1 ? ThemeMode.dark : ThemeMode.light,
+              home: LoginScreen(catalogBuilder: (_) => const RootScreen()),
+            ),
           ),
         ),
       ),

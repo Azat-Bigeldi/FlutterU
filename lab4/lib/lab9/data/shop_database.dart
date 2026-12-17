@@ -3,12 +3,16 @@ import 'dart:convert';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import '../models/order.dart';
 import '../models/product.dart';
 
 /// SQLite-база на устройстве: корзина и избранное.
 class ShopDatabase {
   static const String cartTable = 'cart';
   static const String favoritesTable = 'favorites';
+  static const String ordersTable = 'orders';
+  static const String _createOrders =
+      'CREATE TABLE $ordersTable (id INTEGER PRIMARY KEY, data TEXT NOT NULL)';
 
   final Database _db;
 
@@ -20,8 +24,12 @@ class ShopDatabase {
   static Future<ShopDatabase> open({String? path}) async {
     final db = await openDatabase(
       path ?? p.join(await getDatabasesPath(), 'flip.db'),
-      version: 1,
+      version: 2,
+      onUpgrade: (db, from, to) async {
+        if (from < 2) await db.execute(_createOrders);
+      },
       onCreate: (db, version) async {
+        await db.execute(_createOrders);
         for (final table in [cartTable, favoritesTable]) {
           await db.execute(
             'CREATE TABLE $table ('
@@ -42,6 +50,24 @@ class ShopDatabase {
 
   Future<void> saveFavorites(List<Product> items) =>
       _save(favoritesTable, items);
+
+  Future<List<Order>> readOrders() async {
+    final rows = await _db.query(ordersTable, orderBy: 'id DESC');
+    return rows
+        .map(
+          (row) => Order.fromJson(
+            jsonDecode(row['data'] as String) as Map<String, dynamic>,
+          ),
+        )
+        .toList();
+  }
+
+  Future<void> addOrder(Order order) => _pending = _pending.then(
+    (_) => _db.insert(ordersTable, {
+      'id': order.id,
+      'data': jsonEncode(order.toJson()),
+    }),
+  );
 
   Future<void> close() async {
     await _pending;
