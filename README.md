@@ -1,49 +1,49 @@
-# Flip — учебный интернет-магазин на Flutter
+# Flip — a Flutter shopping app (course project)
 
-Копия приложения Flip.kz, сделанная в рамках курса Flutter. Итоговая версия находится в `lab4/lib/lab9/`.
+A copy of the Flip.kz shopping app, built for a Flutter course. The final version lives in `lab4/lib/lab9/`.
 
-## Возможности
+## Features
 
-- Вход и регистрация
-- Каталог товаров из REST API: список или сетка, pull-to-refresh, свайп для удаления с отменой
-- Экраны загрузки и ошибки с кнопкой повтора
-- Карточка товара с каруселью фото и Hero-анимацией
-- Поиск по названию и категории с debounce
-- Корзина и избранное
-- Оформление заказа, история заказов и статусы посылок (доставка имитируется по времени)
-- Скидка лояльности 3–7% и личный кабинет
-- Русский и английский язык на главных экранах
-- Профиль: аватар, имя, заметки, тёмная тема
-- Фотожурнал с геометкой и выбор точки доставки по GPS
+- Sign in and registration
+- Product catalog from a REST API: list or grid view, pull-to-refresh, swipe to remove with undo
+- Loading and error screens with a retry button
+- Product page with a photo carousel and a Hero animation
+- Search by title and category with debounce
+- Cart and favorites
+- Checkout, order history and package statuses (delivery is simulated by time)
+- Loyalty discount of 3–7% and a personal account
+- Russian and English on the main screens
+- Profile: avatar, name, notes, dark theme
+- Photo diary with geotags and a delivery point picked by GPS
 
-## Технологии
+## Tech stack
 
-| Задача | Решение |
+| Task | Solution |
 |---|---|
-| Состояние | `flutter_bloc` |
-| Сеть | `http`, [Fake Store API](https://fakestoreapi.com) |
-| Локальное хранение | SQLite (`sqflite`), `shared_preferences`, файлы приложения |
-| Камера и галерея | `image_picker`, `permission_handler` |
-| Геолокация | `geolocator` |
+| State management | `flutter_bloc` |
+| Networking | `http`, [Fake Store API](https://fakestoreapi.com) |
+| Local storage | SQLite (`sqflite`), `shared_preferences`, app files |
+| Camera and gallery | `image_picker`, `permission_handler` |
+| Geolocation | `geolocator` |
 
-## Структура
+## Project structure
 
 ```
 lab4/lib/lab9/
-├── main13.dart   # точка входа
-├── blocs/        # состояние
-├── data/         # API и локальное хранение
+├── main13.dart   # entry point
+├── blocs/        # state
+├── data/         # API and local storage
 ├── models/
 ├── screens/
-├── services/     # камера, геолокация
+├── services/     # camera, geolocation
 └── widgets/
 ```
 
-Остальные папки в `lab4/lib/` — предыдущие лабораторные и домашние работы.
+The other folders in `lab4/lib/` are earlier lab and homework assignments.
 
-## Запуск
+## Running the app
 
-Нужен Flutter с Dart 3.13.2 или новее.
+Requires Flutter with Dart 3.13.2 or newer.
 
 ```bash
 cd lab4
@@ -51,16 +51,16 @@ flutter pub get
 flutter run -t lib/lab9/main13.dart
 ```
 
-Тесты:
+Tests:
 
 ```bash
 flutter test
 ```
 
-Тестовый аккаунт: `student@narxoz.kz` / `123456`.
+Test account: `student@narxoz.kz` / `123456`.
 
-## Хранение данных
+## Data storage
 
-Своего сервера нет, все данные пользователя хранятся на устройстве.
+There is no backend: all user data is stored on the device.
 
-Корзина и избранное лежат в локальной базе SQLite `flip.db` (таблицы `cart`, `favorites` и `orders`). Аккаунты, настройки, заметки, фотожурнал и точка доставки — в `shared_preferences`. Пароли зарегистрированных пользователей хранятся в виде солёного SHA-256 хэша.
+The cart, favorites and orders are kept in a local SQLite database, `flip.db` (tables `cart`, `favorites` and `orders`). Accounts, settings, notes, the photo diary and the delivery point are kept in `shared_preferences`. Passwords of registered users are stored as a salted SHA-256 hash.
